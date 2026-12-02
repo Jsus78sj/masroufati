@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Masroufati</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Today</string>
+    <string name="nav_summary">Monthly</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common States & Actions -->
+    <string name="state_loading_description">Loading expenses</string>
+    <string name="offline_badge">100% Offline</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_save">Save</string>
+    <string name="action_add">Add</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_search">Toggle search</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_previous_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
+    <string name="cd_delete_expense">Delete expense</string>
+    <string name="cd_delete_category">Delete category</string>
+
+    <!-- Default Category Labels -->
+    <string name="category_all">All</string>
+    <string name="category_food">Food</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_bills">Bills</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_health">Health</string>
+    <string name="category_other">Other</string>
+
+    <!-- Home Screen -->
+    <string name="home_fab_add">New expense</string>
+    <string name="home_search_placeholder">Search notes or categories</string>
+    <string name="home_day_today">Today</string>
+    <string name="home_day_yesterday">Yesterday</string>
+    <string name="empty_expenses_title">No expenses yet</string>
+    <string name="empty_expenses_desc">Log your first daily expense to see monthly totals and category breakdown here.</string>
+    <string name="empty_filtered_title">No matching expenses</string>
+    <string name="empty_filtered_desc">Try another search word or clear the active category filter.</string>
+    <string name="action_add_first_expense">Add first expense</string>
+    <string name="action_clear_filters">Clear filters</string>
+    <string name="error_load_expenses_title">Could not load expenses</string>
+    <string name="error_load_expenses_desc">Something went wrong reading local storage. Try again.</string>
+    <string name="snackbar_expense_deleted">Expense deleted</string>
+    <string name="snackbar_delete_failed">Could not delete expense. Retry.</string>
+    <string name="snackbar_restore_failed">Could not restore expense.</string>
+
+    <plurals name="transaction_count">
+        <item quantity="zero">No entries</item>
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+
+    <!-- Add / Edit Expense Screen -->
+    <string name="add_expense_title">Add expense</string>
+    <string name="edit_expense_title">Edit expense</string>
+    <string name="field_amount_label">Amount</string>
+    <string name="field_amount_placeholder">0.00</string>
+    <string name="field_category_label">Category</string>
+    <string name="field_date_label">Date</string>
+    <string name="field_note_label">Note (optional)</string>
+    <string name="field_note_placeholder">e.g. Coffee and lunch</string>
+    <string name="action_save_expense">Save expense</string>
+    <string name="action_update_expense">Update expense</string>
+    <string name="action_pick_date">Change date</string>
+    <string name="error_invalid_amount">Enter an amount greater than zero</string>
+    <string name="error_select_category">Choose a category</string>
+    <string name="error_save_expense">Could not save expense. Retry.</string>
+    <string name="error_load_single_expense">Could not open this expense.</string>
+    <string name="dialog_delete_expense_title">Delete expense?</string>
+    <string name="dialog_delete_expense_body">This expense will be removed from local storage.</string>
+
+    <!-- Monthly Summary Screen -->
+    <string name="summary_title">Monthly summary</string>
+    <string name="summary_by_category">Breakdown by category</string>
+    <string name="summary_tap_hint">Tap a category to filter entries</string>
+    <string name="summary_empty_title">No expenses this month</string>
+    <string name="summary_empty_desc">Recorded expenses for this month will appear here by category.</string>
+    <string name="summary_category_a11y">%1$s, %2$s, %3$d percent</string>
+    <string name="summary_percent_format">%d%%</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_preferences">Preferences</string>
+    <string name="settings_section_categories">Custom categories</string>
+    <string name="settings_section_storage">Local storage</string>
+    <string name="settings_currency">Currency</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_theme">Appearance</string>
+    <string name="settings_lang_ar">العربية</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_storage_desc">Local Room database • No internet required</string>
+    <string name="settings_add_category_cta">Add category</string>
+    <string name="settings_custom_categories_empty">No custom categories yet. Add one for your own spending habits.</string>
+    <string name="settings_category_name_ar">Arabic name</string>
+    <string name="settings_category_name_en">English name (optional)</string>
+    <string name="settings_category_icon_label">Icon</string>
+    <string name="error_category_name_empty">Enter a category name</string>
+    <string name="error_category_in_use">Category is used by existing expenses and cannot be deleted.</string>
+    <string name="error_settings_save">Could not save setting. Retry.</string>
+</resources>

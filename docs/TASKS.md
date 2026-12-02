@@ -1,0 +1,10 @@
+# TASKS: Masroufati
+
+- [x] T1 Project setup (Gradle KTS, `libs.versions.toml` with `# VERIFY` pins, Hilt, Compose, Room, DataStore, RTL Manifest, `.github/workflows/android-ci.yml`) + `docs/preview.html` : *Done when: V0 static checks pass and CI workflow is valid*
+- [x] T2 Design tokens (`Color.kt`, `Type.kt`, `Shape.kt`, `Spacing.kt`, `Theme.kt`) translating approved `DESIGN.md` / `preview.html` 1:1 : *Done when: Light/Dark tokens match `DESIGN.md` 1:1*
+- [x] T3 Core UI components (`LoadingSkeleton`, `MotionAccessibility`, `EmptyStateView`, `ErrorStateView`, `CurrencyFormatter`, `MonthDateHelper`, `CategoryChip`, `CategoryIconMapper`) : *Done when: Light/Dark and RTL previews exist with zero hardcoded strings/colors*
+- [x] T4 Data layer (`ExpenseEntity`, `CategoryEntity`, Room `MasroufatiDatabase` + atomic seeder, DAOs, domain models, `ExpenseAggregator`, `ExpenseRepository`, `CategoryRepository`, `PreferencesRepository`, Hilt DI + unit tests with fakes/Turbine/Truth) : *Done when: mapping, aggregation, and repository tests written and V0 clean*
+- [x] T5 Feature screens (`Home`, `AddEditExpense`, `MonthlySummary`, `Settings` — each with `Route`, `Screen`, `ViewModel`, `UiState`, `Action`) + 4 ViewModel unit test suites : *Done when: all 4 screens satisfy `DESIGN.md` and the 8 resilience rules*
+- [x] T6 Navigation wiring (Navigation3 `NavKey`, `NavigationSuiteScaffold`, predictive back, single-top tabs, category filter arg, `MainViewModel` theme binding) : *Done when: single-top tabs and back stack verified statically*
+- [x] T7 Polish (Adaptive + monochrome icon inside 66dp safe zone, Splash Screen API, reduced-motion bar check, TalkBack icon-selector labels, Detekt + Compose Rules config, Part 4 Domain-Aware Review Checklist) : *Done when: Part 4 review checklist passes*
+- [x] T8 Verification & Final Report (Exhaustive V0 audit, complete CI-ready archive `masroufati-final.zip`, honest Final Report & phone-first GitHub push steps) : *Done when: all V0–V5 statuses recorded honestly*

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مصروفاتي</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">اليوم</string>
+    <string name="nav_summary">ملخص الشهر</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- Common States & Actions -->
+    <string name="state_loading_description">جارٍ تحميل المصروفات</string>
+    <string name="offline_badge">محلي بدون إنترنت</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_undo">تراجع</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_add">إضافة</string>
+    <string name="cd_back">رجوع</string>
+    <string name="cd_search">بحث في المصروفات</string>
+    <string name="cd_clear_search">مسح البحث</string>
+    <string name="cd_previous_month">الشهر السابق</string>
+    <string name="cd_next_month">الشهر التالي</string>
+    <string name="cd_delete_expense">حذف المصروف</string>
+    <string name="cd_delete_category">حذف الفئة</string>
+
+    <!-- Default Category Labels -->
+    <string name="category_all">الكل</string>
+    <string name="category_food">طعام</string>
+    <string name="category_transport">مواصلات</string>
+    <string name="category_bills">فواتير</string>
+    <string name="category_shopping">تسوق</string>
+    <string name="category_health">صحة</string>
+    <string name="category_other">أخرى</string>
+
+    <!-- Home Screen -->
+    <string name="home_fab_add">مصروف جديد</string>
+    <string name="home_search_placeholder">ابحث في الملاحظات أو الفئات</string>
+    <string name="home_day_today">اليوم</string>
+    <string name="home_day_yesterday">أمس</string>
+    <string name="empty_expenses_title">لا توجد مصروفات بعد</string>
+    <string name="empty_expenses_desc">ابدأ بتسجيل أول مصروف يومي ليظهر إجمالي الشهر وتوزيع الفئات هنا.</string>
+    <string name="empty_filtered_title">لا توجد مصروفات مطابقة</string>
+    <string name="empty_filtered_desc">جرّب كلمة بحث أخرى أو امسح تصفية الفئة الحالية.</string>
+    <string name="action_add_first_expense">أضف أول مصروف</string>
+    <string name="action_clear_filters">مسح التصفية</string>
+    <string name="error_load_expenses_title">تعذّر تحميل المصروفات</string>
+    <string name="error_load_expenses_desc">حدث خطأ أثناء قراءة قاعدة البيانات المحلية. حاول مجدداً.</string>
+    <string name="snackbar_expense_deleted">تم حذف المصروف</string>
+    <string name="snackbar_delete_failed">تعذّر حذف المصروف. حاول مجدداً.</string>
+    <string name="snackbar_restore_failed">تعذّر استرجاع المصروف.</string>
+
+    <plurals name="transaction_count">
+        <item quantity="zero">لا توجد عمليات</item>
+        <item quantity="one">عملية واحدة</item>
+        <item quantity="two">عمليتان</item>
+        <item quantity="few">%d عمليات</item>
+        <item quantity="many">%d عملية</item>
+        <item quantity="other">%d عملية</item>
+    </plurals>
+
+    <!-- Add / Edit Expense Screen -->
+    <string name="add_expense_title">إضافة مصروف</string>
+    <string name="edit_expense_title">تعديل مصروف</string>
+    <string name="field_amount_label">المبلغ</string>
+    <string name="field_amount_placeholder">0.00</string>
+    <string name="field_category_label">الفئة</string>
+    <string name="field_date_label">التاريخ</string>
+    <string name="field_note_label">ملاحظة (اختياري)</string>
+    <string name="field_note_placeholder">مثال: غداء مع الأصدقاء</string>
+    <string name="action_save_expense">حفظ المصروف</string>
+    <string name="action_update_expense">تحديث المصروف</string>
+    <string name="action_pick_date">تغيير التاريخ</string>
+    <string name="error_invalid_amount">أدخل مبلغاً أكبر من صفر</string>
+    <string name="error_select_category">اختر فئة للمصروف</string>
+    <string name="error_save_expense">تعذّر حفظ المصروف. حاول مجدداً.</string>
+    <string name="error_load_single_expense">تعذّر فتح هذا المصروف.</string>
+    <string name="dialog_delete_expense_title">حذف المصروف؟</string>
+    <string name="dialog_delete_expense_body">سيتم حذف هذا المصروف من قاعدة البيانات المحلية.</string>
+
+    <!-- Monthly Summary Screen -->
+    <string name="summary_title">ملخص الشهر</string>
+    <string name="summary_by_category">التوزيع حسب الفئة</string>
+    <string name="summary_tap_hint">اضغط على فئة لعرض مصروفاتها</string>
+    <string name="summary_empty_title">لا توجد مصروفات هذا الشهر</string>
+    <string name="summary_empty_desc">المصروفات المسجلة لهذا الشهر ستظهر هنا موزعة حسب الفئة.</string>
+    <string name="summary_category_a11y">%1$s، %2$s، %3$d بالمئة</string>
+    <string name="summary_percent_format">%d%%</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_section_preferences">التفضيلات</string>
+    <string name="settings_section_categories">الفئات المخصصة</string>
+    <string name="settings_section_storage">التخزين المحلي</string>
+    <string name="settings_currency">العملة</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_theme">المظهر</string>
+    <string name="settings_lang_ar">العربية</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_theme_system">تلقائي</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_dark">داكن</string>
+    <string name="settings_storage_desc">قاعدة Room محلية • يعمل بدون إنترنت</string>
+    <string name="settings_add_category_cta">إضافة فئة</string>
+    <string name="settings_custom_categories_empty">لا توجد فئات مخصصة بعد. أضف فئة تناسب مصروفاتك.</string>
+    <string name="settings_category_name_ar">الاسم بالعربية</string>
+    <string name="settings_category_name_en">الاسم بالإنجليزية (اختياري)</string>
+    <string name="settings_category_icon_label">الأيقونة</string>
+    <string name="error_category_name_empty">أدخل اسم الفئة</string>
+    <string name="error_category_in_use">لا يمكن حذف فئة مرتبطة بمصروفات مسجلة.</string>
+    <string name="error_settings_save">تعذّر حفظ الإعداد. حاول مجدداً.</string>
+</resources>

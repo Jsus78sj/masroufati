@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Single-tone vector for Android 13+ themed icons (inside 66dp safe zone) -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M32,34h40c3.31,0 6,2.69 6,6v8H62c-3.31,0 -6,2.69 -6,6s2.69,6 6,6h16v8c0,3.31 -2.69,6 -6,6H32c-3.31,0 -6,-2.69 -6,-6V40c0,-3.31 2.69,-6 6,-6zM62,51.5a2.5,2.5 0,1 0,0 5a2.5,2.5 0,1 0,0 -5z" />
+</vector>

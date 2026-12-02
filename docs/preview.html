@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>مصروفاتي — Masroufati Preview</title>
+<style>
+  :root {
+    --primary: #0F5C4D;
+    --on-primary: #FFFFFF;
+    --primary-container: #D4F0E7;
+    --on-primary-container: #062B23;
+    --secondary: #4A635D;
+    --tertiary: #A8551B;
+    --tertiary-container: #FCE6D6;
+    --background: #F7F8F6;
+    --surface: #F7F8F6;
+    --surface-variant: #DFE5E1;
+    --surface-container-low: #F1F4F0;
+    --surface-container: #ECEFE9;
+    --surface-container-high: #E3E8E1;
+    --on-surface: #161D1B;
+    --on-surface-variant: #44504C;
+    --outline: #6E7975;
+    --outline-variant: #C9D2CD;
+    --error: #B3261E;
+    --on-error: #FFFFFF;
+    --error-container: #F9DEDC;
+    --on-error-container: #410E0B;
+    --shell-bg: #E6EAE7;
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 28px;
+    --radius-full: 9999px;
+    --font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --primary: #7AD5BC;
+    --on-primary: #00382C;
+    --primary-container: #0D4F41;
+    --on-primary-container: #CCF2E6;
+    --secondary: #B1CCC4;
+    --tertiary: #F0B27A;
+    --tertiary-container: #4F2A0F;
+    --background: #101413;
+    --surface: #101413;
+    --surface-variant: #3F4946;
+    --surface-container-low: #161C1A;
+    --surface-container: #1B2220;
+    --surface-container-high: #242D2A;
+    --on-surface: #E3E8E5;
+    --on-surface-variant: #BAC5C0;
+    --outline: #89938F;
+    --outline-variant: #343E3B;
+    --error: #F2B8B5;
+    --on-error: #601410;
+    --error-container: #8C1D18;
+    --on-error-container: #F9DEDC;
+    --shell-bg: #080A09;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    padding: 16px 12px 32px;
+    font-family: var(--font-sans);
+    background: var(--shell-bg);
+    color: var(--on-surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+  /* Preview Controls Bar */
+  .controls-bar {
+    width: 100%;
+    max-width: 820px;
+    background: var(--surface-container);
+    border: 1px solid var(--outline-variant);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ctrl-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ctrl-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--on-surface-variant);
+    margin-inline-end: 4px;
+  }
+
+  .ctrl-btn {
+    border: 1px solid var(--outline-variant);
+    background: var(--surface);
+    color: var(--on-surface);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    min-height: 34px;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+
+  .ctrl-btn.active {
+    background: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+  }
+
+  /* 390x844 Phone Frame */
+  .phone-frame {
+    width: 390px;
+    max-width: 100%;
+    height: 844px;
+    max-height: calc(100vh - 110px);
+    min-height: 640px;
+    background: var(--background);
+    border-radius: 36px;
+    border: 6px solid #222927;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  @media (max-width: 430px) {
+    body { padding: 8px; }
+    .phone-frame {
+      width: 100%;
+      border-width: 2px;
+      border-radius: 24px;
+      height: 760px;
+    }
+  }
+
+  /* Status Bar */
+  .status-bar {
+    height: 36px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--on-surface);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  /* Top App Bar */
+  .top-bar {
+    min-height: 56px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .top-bar-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--on-surface);
+  }
+
+  .icon-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-full);
+    border: none;
+    background: transparent;
+    color: var(--on-surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--surface-container); }
+
+  /* Screen Body */
+  .screen-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 16px 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Search Field */
+  .search-wrap {
+    display: none;
+  }
+  .search-wrap.open { display: block; }
+
+  .text-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--outline);
+    background: var(--surface);
+    color: var(--on-surface);
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+  }
+  .text-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary);
+  }
+
+  /* Monthly Summary Hero Card (Flat Tonal Surface) */
+  .hero-surface {
+    background: var(--surface-container);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .hero-kicker {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--on-surface-variant);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hero-amount {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--on-surface);
+    letter-spacing: -0.02em;
+  }
+
+  .hero-currency {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-inline-start: 4px;
+  }
+
+  .hero-meta {
+    font-size: 13px;
+    color: var(--on-surface-variant);
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Filter Chips Row */
+  .chips-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .chips-row::-webkit-scrollbar { display: none; }
+
+  .chip {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--outline-variant);
+    background: var(--surface);
+    color: var(--on-surface);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease;
+  }
+
+  .chip.selected {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    border-color: transparent;
+  }
+
+  /* Day Groups */
+  .day-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--on-surface-variant);
+    padding: 0 4px;
+  }
+
+  .list-surface {
+    background: var(--surface-container);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .expense-row {
+    min-height: 64px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--outline-variant);
+    cursor: pointer;
+  }
+  .expense-row:last-child { border-bottom: none; }
+  .expense-row:hover { background: var(--surface-container-high); }
+
+  .cat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .cat-icon.warm {
+    background: var(--tertiary-container);
+    color: var(--tertiary);
+  }
+
+  .row-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .row-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--on-surface);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .row-sub {
+    font-size: 13px;
+    color: var(--on-surface-variant);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .row-amount {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--on-surface);
+    text-align: end;
+    flex-shrink: 0;
+  }
+
+  /* FAB */
+  .fab {
+    position: absolute;
+    bottom: 84px;
+    inset-inline-end: 16px;
+    height: 56px;
+    padding: 0 20px;
+    border-radius: var(--radius-md);
+    border: none;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+    z-index: 10;
+  }
+
+  /* Bottom Navigation Bar */
+  .bottom-nav {
+    height: 72px;
+    background: var(--surface-container-low);
+    border-top: 1px solid var(--outline-variant);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    padding: 6px 8px;
+    flex-shrink: 0;
+  }
+
+  .nav-item {
+    border: none;
+    background: transparent;
+    color: var(--on-surface-variant);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    min-height: 48px;
+    cursor: pointer;
+  }
+
+  .nav-pill {
+    width: 56px;
+    height: 30px;
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 180ms ease;
+  }
+
+  .nav-item.active {
+    color: var(--on-surface);
+  }
+  .nav-item.active .nav-pill {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+
+  /* Form / AddEdit Screen */
+  .amount-box {
+    background: var(--surface-container);
+    border-radius: var(--radius-md);
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .amount-field-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .amount-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--on-surface);
+    font-family: inherit;
+    font-size: 36px;
+    font-weight: 700;
+    outline: none;
+  }
+
+  .field-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--on-surface-variant);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chips-wrap .chip {
+    min-height: 48px;
+  }
+
+  .primary-btn {
+    width: 100%;
+    min-height: 52px;
+    border-radius: var(--radius-full);
+    border: none;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .tonal-btn {
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: var(--radius-full);
+    border: none;
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .inline-error {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--error);
+    margin-top: 4px;
+    display: none;
+  }
+  .inline-error.visible { display: block; }
+
+  /* Monthly Summary */
+  .month-stepper {
+    background: var(--surface-container);
+    border-radius: var(--radius-full);
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .month-label {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--on-surface);
+  }
+
+  .cat-bar-card {
+    background: var(--surface-container);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .cat-bar-card:hover { background: var(--surface-container-high); }
+
+  .cat-bar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cat-bar-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .cat-bar-vals {
+    text-align: end;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .cat-bar-pct {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--on-surface-variant);
+    margin-inline-start: 6px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: var(--surface-variant);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--primary);
+    transition: width 220ms ease;
+  }
+  .progress-fill.top { background: var(--tertiary); }
+
+  /* Settings */
+  .settings-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    padding: 0 4px;
+    margin-bottom: -6px;
+  }
+
+  .setting-row {
+    min-height: 56px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  .setting-row:last-child { border-bottom: none; }
+
+  .seg-group {
+    display: inline-flex;
+    background: var(--surface-variant);
+    border-radius: var(--radius-full);
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--on-surface-variant);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    min-height: 32px;
+  }
+  .seg-btn.active {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  /* States: Loading, Empty, Error */
+  .state-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 32px 20px;
+    gap: 14px;
+  }
+
+  .state-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: var(--surface-container);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .state-icon.error {
+    background: var(--error-container);
+    color: var(--error);
+  }
+
+  .state-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .state-desc {
+    font-size: 14px;
+    color: var(--on-surface-variant);
+    margin: 0;
+    max-width: 280px;
+  }
+
+  .skeleton {
+    border-radius: var(--radius-md);
+    background: linear-gradient(90deg, var(--surface-container) 25%, var(--surface-variant) 50%, var(--surface-container) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite linear;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton { animation: none; }
+    * { transition: none !important; }
+  }
+
+  /* Snackbar */
+  .snackbar {
+    position: absolute;
+    bottom: 84px;
+    left: 16px;
+    right: 16px;
+    background: var(--on-surface);
+    color: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 180ms ease, transform 180ms ease;
+    z-index: 20;
+  }
+  .snackbar.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .rtl-flip { display: inline-flex; }
+  html[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
+</style>
+</head>
+<body>
+
+<div class="controls-bar" role="region" aria-label="Preview Controls">
+  <div class="ctrl-group">
+    <span class="ctrl-label">Screen</span>
+    <button class="ctrl-btn active" data-screen="home">Home</button>
+    <button class="ctrl-btn" data-screen="add">Add/Edit</button>
+    <button class="ctrl-btn" data-screen="summary">Summary</button>
+    <button class="ctrl-btn" data-screen="settings">Settings</button>
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">State</span>
+    <button class="ctrl-btn active" data-state="content">Content</button>
+    <button class="ctrl-btn" data-state="loading">Loading</button>
+    <button class="ctrl-btn" data-state="empty">Empty</button>
+    <button class="ctrl-btn" data-state="error">Error</button>
+  </div>
+  <div class="ctrl-group">
+    <button class="ctrl-btn" id="toggle-theme">Dark</button>
+    <button class="ctrl-btn" id="toggle-dir">EN / LTR</button>
+  </div>
+</div>
+
+<div class="phone-frame" id="phone">
+  <div class="status-bar">
+    <span class="tnum">01:14</span>
+    <span style="display:flex;gap:8px;align-items:center;">
+      <span style="font-size:11px;opacity:0.75;">OFFLINE</span>
+      <span class="tnum">94%</span>
+    </span>
+  </div>
+  <header class="top-bar" id="top-bar"></header>
+  <main class="screen-body" id="screen-body"></main>
+  <div id="fab-slot"></div>
+  <div class="snackbar" id="snackbar"></div>
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Primary Navigation"></nav>
+</div>
+
+<script>
+(function() {
+  const ICONS = {
+    home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>',
+    chart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>',
+    settings: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+    plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    search: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>',
+    back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    chevLeft: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    chevRight: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+    wallet: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M16 13h2"/><path d="M6 6V5a2 2 0 0 1 2-2h9"/></svg>',
+    alert: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+    food: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M16 3v18M16 3c3 0 4 3 4 6h-4"/></svg>',
+    transport: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="11" rx="2"/><path d="M3 12h18M7 17v2M17 17v2"/></svg>',
+    bills: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>',
+    shopping: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+    health: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9v6M9 12h6"/></svg>',
+    other: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>'
+  };
+
+  const CATEGORIES = [
+    { id: 'food', ar: 'طعام', en: 'Food', icon: 'food' },
+    { id: 'transport', ar: 'مواصلات', en: 'Transport', icon: 'transport' },
+    { id: 'bills', ar: 'فواتير', en: 'Bills', icon: 'bills' },
+    { id: 'shopping', ar: 'تسوق', en: 'Shopping', icon: 'shopping' },
+    { id: 'health', ar: 'صحة', en: 'Health', icon: 'health' },
+    { id: 'other', ar: 'أخرى', en: 'Other', icon: 'other' }
+  ];
+
+  const MONTHS = [
+    { key: '2026-10', ar: 'أكتوبر 2026', en: 'October 2026' },
+    { key: '2026-11', ar: 'نوفمبر 2026', en: 'November 2026' },
+    { key: '2026-12', ar: 'ديسمبر 2026', en: 'December 2026' }
+  ];
+
+  const I18N = {
+    ar: {
+      appName: 'مصروفاتي',
+      navHome: 'اليوم',
+      navSummary: 'ملخص الشهر',
+      navSettings: 'الإعدادات',
+      addTitle: 'إضافة مصروف',
+      addFab: 'مصروف جديد',
+      totalThisMonth: 'إجمالي ديسمبر 2026',
+      offlineBadge: 'محلي بدون إنترنت',
+      txCount: n => `${n} عمليات`,
+      allCats: 'الكل',
+      searchPlaceholder: 'ابحث في الملاحظات أو الفئات...',
+      today: 'اليوم',
+      yesterday: 'أمس',
+      earlier: '1 ديسمبر',
+      amountLabel: 'المبلغ',
+      categoryLabel: 'الفئة',
+      noteLabel: 'ملاحظة (اختياري)',
+      notePlaceholder: 'مثال: غداء مع الأصدقاء',
+      dateLabel: 'التاريخ',
+      saveBtn: 'حفظ المصروف',
+      invalidAmount: 'أدخل مبلغاً أكبر من صفر',
+      savedMsg: 'تم حفظ المصروف بنجاح',
+      emptyHomeTitle: 'لا توجد مصروفات بعد',
+      emptyHomeDesc: 'ابدأ بتسجيل أول مصروف يومي ليظهر إجمالي الشهر وتوزيع الفئات هنا.',
+      emptyHomeCta: 'أضف أول مصروف',
+      errorTitle: 'تعذّر تحميل المصروفات',
+      errorDesc: 'حدث خطأ أثناء قراءة قاعدة البيانات المحلية. حاول مجدداً.',
+      retry: 'إعادة المحاولة',
+      byCategory: 'التوزيع حسب الفئة',
+      tapCategoryHint: 'اضغط على فئة لعرض مصروفاتها',
+      settingsPrefs: 'التفضيلات',
+      settingsCurrency: 'العملة',
+      settingsLang: 'اللغة',
+      settingsTheme: 'المظهر',
+      light: 'فاتح',
+      dark: 'داكن',
+      settingsStorage: 'التخزين المحلي',
+      storageVal: 'Room محلي • بدون إنترنت',
+      currencyLabel: { SAR: 'ر.س', YER: 'ر.ي', USD: '$' }
+    },
+    en: {
+      appName: 'Masroufati',
+      navHome: 'Today',
+      navSummary: 'Monthly',
+      navSettings: 'Settings',
+      addTitle: 'Add Expense',
+      addFab: 'New Expense',
+      totalThisMonth: 'December 2026 Total',
+      offlineBadge: '100% Offline',
+      txCount: n => `${n} entries`,
+      allCats: 'All',
+      searchPlaceholder: 'Search notes or categories...',
+      today: 'Today',
+      yesterday: 'Yesterday',
+      earlier: 'Dec 1',
+      amountLabel: 'Amount',
+      categoryLabel: 'Category',
+      noteLabel: 'Note (optional)',
+      notePlaceholder: 'e.g. Coffee and lunch',
+      dateLabel: 'Date',
+      saveBtn: 'Save Expense',
+      invalidAmount: 'Enter an amount greater than zero',
+      savedMsg: 'Expense saved',
+      emptyHomeTitle: 'No expenses yet',
+      emptyHomeDesc: 'Log your first daily expense to see monthly totals and category breakdown here.',
+      emptyHomeCta: 'Add first expense',
+      errorTitle: 'Could not load expenses',
+      errorDesc: 'Something went wrong reading local storage. Try again.',
+      retry: 'Retry',
+      byCategory: 'Breakdown by Category',
+      tapCategoryHint: 'Tap a category to filter its entries',
+      settingsPrefs: 'Preferences',
+      settingsCurrency: 'Currency',
+      settingsLang: 'Language',
+      settingsTheme: 'Theme',
+      light: 'Light',
+      dark: 'Dark',
+      settingsStorage: 'Local Storage',
+      storageVal: 'Local Room DB • Offline',
+      currencyLabel: { SAR: 'SAR', YER: 'YER', USD: 'USD' }
+    }
+  };
+
+  let state = {
+    screen: 'home',
+    viewState: 'content',
+    theme: 'light',
+    lang: 'ar',
+    currency: 'SAR',
+    selectedCategory: 'all',
+    searchOpen: false,
+    searchQuery: '',
+    monthIdx: 2,
+    formCat: 'food',
+    expenses: [
+      { id: 1, month: '2026-12', dayGroup: 'today', cat: 'food', noteAr: 'غداء ومشروبات', noteEn: 'Lunch & drinks', amount: 45.50 },
+      { id: 2, month: '2026-12', dayGroup: 'today', cat: 'transport', noteAr: 'مواصلات الجامعة', noteEn: 'Campus commute', amount: 18.00 },
+      { id: 3, month: '2026-12', dayGroup: 'yesterday', cat: 'bills', noteAr: 'باقة إنترنت شهرية', noteEn: 'Monthly data plan', amount: 120.00 },
+      { id: 4, month: '2026-12', dayGroup: 'yesterday', cat: 'food', noteAr: 'قهوة صباحية', noteEn: 'Morning coffee', amount: 14.00 },
+      { id: 5, month: '2026-12', dayGroup: 'earlier', cat: 'shopping', noteAr: 'أدوات مكتبية وطباعة', noteEn: 'Stationery & print supplies', amount: 85.00 },
+      { id: 6, month: '2026-12', dayGroup: 'earlier', cat: 'health', noteAr: 'صيدلية', noteEn: 'Pharmacy', amount: 32.50 },
+      { id: 7, month: '2026-11', dayGroup: 'earlier', cat: 'food', noteAr: 'مشتريات بقالة', noteEn: 'Groceries', amount: 210.00 },
+      { id: 8, month: '2026-11', dayGroup: 'earlier', cat: 'bills', noteAr: 'فاتورة كهرباء', noteEn: 'Electricity bill', amount: 165.00 },
+      { id: 9, month: '2026-11', dayGroup: 'earlier', cat: 'transport', noteAr: 'وقود وتنقل', noteEn: 'Fuel & rides', amount: 95.00 },
+      { id: 10, month: '2026-10', dayGroup: 'earlier', cat: 'shopping', noteAr: 'ملابس', noteEn: 'Apparel', amount: 180.00 },
+      { id: 11, month: '2026-10', dayGroup: 'earlier', cat: 'food', noteAr: 'مطاعم', noteEn: 'Dining out', amount: 140.00 }
+    ]
+  };
+
+  const t = () => I18N[state.lang];
+  const curSymbol = () => t().currencyLabel[state.currency];
+  const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const catObj = id => CATEGORIES.find(c => c.id === id) || CATEGORIES[5];
+
+  function showSnack(msg) {
+    const el = document.getElementById('snackbar');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showSnack._t);
+    showSnack._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function renderTopBar() {
+    const bar = document.getElementById('top-bar');
+    if (state.screen === 'home') {
+      bar.innerHTML = `
+        <h1 class="top-bar-title">${t().appName}</h1>
+        <button class="icon-btn" id="btn-search" aria-label="Search">${ICONS.search}</button>
+      `;
+      document.getElementById('btn-search').onclick = () => {
+        state.searchOpen = !state.searchOpen;
+        if (!state.searchOpen) state.searchQuery = '';
+        render();
+      };
+    } else if (state.screen === 'add') {
+      bar.innerHTML = `
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button class="icon-btn" id="btn-back" aria-label="Back"><span class="rtl-flip">${ICONS.back}</span></button>
+          <h1 class="top-bar-title">${t().addTitle}</h1>
+        </div>
+      `;
+      document.getElementById('btn-back').onclick = () => {
+        state.screen = 'home';
+        syncControls();
+        render();
+      };
+    } else if (state.screen === 'summary') {
+      bar.innerHTML = `<h1 class="top-bar-title">${t().navSummary}</h1>`;
+    } else {
+      bar.innerHTML = `<h1 class="top-bar-title">${t().navSettings}</h1>`;
+    }
+  }
+
+  function renderNav() {
+    const nav = document.getElementById('bottom-nav');
+    if (state.screen === 'add') {
+      nav.style.display = 'none';
+      return;
+    }
+    nav.style.display = 'grid';
+    const items = [
+      { id: 'home', label: t().navHome, icon: ICONS.home },
+      { id: 'summary', label: t().navSummary, icon: ICONS.chart },
+      { id: 'settings', label: t().navSettings, icon: ICONS.settings }
+    ];
+    nav.innerHTML = items.map(it => `
+      <button class="nav-item ${state.screen === it.id ? 'active' : ''}" data-nav="${it.id}">
+        <span class="nav-pill">${it.icon}</span>
+        <span>${it.label}</span>
+      </button>
+    `).join('');
+    nav.querySelectorAll('[data-nav]').forEach(btn => {
+      btn.onclick = () => {
+        state.screen = btn.dataset.nav;
+        syncControls();
+        render();
+      };
+    });
+  }
+
+  function renderLoading() {
+    return `
+      <div class="skeleton" style="height:124px;"></div>
+      <div style="display:flex;gap:8px;">
+        <div class="skeleton" style="height:40px;width:82px;border-radius:999px;"></div>
+        <div class="skeleton" style="height:40px;width:96px;border-radius:999px;"></div>
+        <div class="skeleton" style="height:40px;width:88px;border-radius:999px;"></div>
+      </div>
+      <div class="skeleton" style="height:204px;"></div>
+      <div class="skeleton" style="height:136px;"></div>
+    `;
+  }
+
+  function renderEmpty() {
+    return `
+      <div class="state-box">
+        <div class="state-icon">${ICONS.wallet}</div>
+        <h2 class="state-title">${t().emptyHomeTitle}</h2>
+        <p class="state-desc">${t().emptyHomeDesc}</p>
+        <button class="tonal-btn" id="empty-cta">${t().emptyHomeCta}</button>
+      </div>
+    `;
+  }
+
+  function renderError() {
+    return `
+      <div class="state-box">
+        <div class="state-icon error">${ICONS.alert}</div>
+        <h2 class="state-title">${t().errorTitle}</h2>
+        <p class="state-desc">${t().errorDesc}</p>
+        <button class="tonal-btn" id="error-retry">${t().retry}</button>
+      </div>
+    `;
+  }
+
+  function renderHome(body, fabSlot) {
+    const monthKey = MONTHS[state.monthIdx].key;
+    const monthExpenses = state.expenses.filter(e => e.month === monthKey);
+    const total = monthExpenses.reduce((s, e) => s + e.amount, 0);
+
+    const filtered = monthExpenses.filter(e => {
+      const catOk = state.selectedCategory === 'all' || e.cat === state.selectedCategory;
+      const q = state.searchQuery.trim().toLowerCase();
+      const note = (state.lang === 'ar' ? e.noteAr : e.noteEn).toLowerCase();
+      const catName = (state.lang === 'ar' ? catObj(e.cat).ar : catObj(e.cat).en).toLowerCase();
+      const qOk = !q || note.includes(q) || catName.includes(q);
+      return catOk && qOk;
+    });
+
+    const groupsOrder = ['today', 'yesterday', 'earlier'];
+    const groupLabels = { today: t().today, yesterday: t().yesterday, earlier: t().earlier };
+
+    const groupsHtml = groupsOrder.map(g => {
+      const items = filtered.filter(e => e.dayGroup === g);
+      if (!items.length) return '';
+      const gTotal = items.reduce((s, e) => s + e.amount, 0);
+      return `
+        <section class="day-group">
+          <div class="day-header">
+            <span>${groupLabels[g]}</span>
+            <span class="tnum">${fmt(gTotal)} ${curSymbol()}</span>
+          </div>
+          <div class="list-surface">
+            ${items.map(e => {
+              const c = catObj(e.cat);
+              const title = state.lang === 'ar' ? c.ar : c.en;
+              const sub = state.lang === 'ar' ? e.noteAr : e.noteEn;
+              return `
+                <div class="expense-row">
+                  <div class="cat-icon ${e.cat === 'bills' ? 'warm' : ''}">${ICONS[c.icon]}</div>
+                  <div class="row-main">
+                    <div class="row-title">${title}</div>
+                    <div class="row-sub">${sub}</div>
+                  </div>
+                  <div class="row-amount tnum">${fmt(e.amount)} <span style="font-size:12px;color:var(--on-surface-variant);">${curSymbol()}</span></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }).join('');
+
+    body.innerHTML = `
+      <div class="search-wrap ${state.searchOpen ? 'open' : ''}">
+        <input type="search" class="text-input" id="search-input" value="${state.searchQuery}" placeholder="${t().searchPlaceholder}" />
+      </div>
+      <section class="hero-surface">
+        <div class="hero-kicker">
+          <span>${MONTHS[state.monthIdx][state.lang]}</span>
+          <span class="pill-badge">${t().offlineBadge}</span>
+        </div>
+        <div class="hero-amount tnum">${fmt(total)}<span class="hero-currency">${curSymbol()}</span></div>
+        <div class="hero-meta">
+          <span class="tnum">${t().txCount(monthExpenses.length)}</span>
+        </div>
+      </section>
+      <div class="chips-row">
+        <button class="chip ${state.selectedCategory === 'all' ? 'selected' : ''}" data-cat="all">${t().allCats}</button>
+        ${CATEGORIES.map(c => `
+          <button class="chip ${state.selectedCategory === c.id ? 'selected' : ''}" data-cat="${c.id}">
+            ${state.lang === 'ar' ? c.ar : c.en}
+          </button>
+        `).join('')}
+      </div>
+      ${groupsHtml || renderEmpty()}
+    `;
+
+    fabSlot.innerHTML = `<button class="fab" id="fab-add">${ICONS.plus}<span>${t().addFab}</span></button>`;
+    document.getElementById('fab-add').onclick = () => {
+      state.screen = 'add';
+      syncControls();
+      render();
+    };
+
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) {
+      searchInput.oninput = ev => {
+        state.searchQuery = ev.target.value;
+        renderHome(body, fabSlot);
+      };
+    }
+
+    body.querySelectorAll('[data-cat]').forEach(btn => {
+      btn.onclick = () => {
+        state.selectedCategory = btn.dataset.cat;
+        renderHome(body, fabSlot);
+      };
+    });
+
+    const emptyCta = document.getElementById('empty-cta');
+    if (emptyCta) emptyCta.onclick = () => { state.screen = 'add'; syncControls(); render(); };
+  }
+
+  function renderAdd(body) {
+    body.innerHTML = `
+      <div class="amount-box">
+        <label class="field-label" for="input-amount">${t().amountLabel}</label>
+        <div class="amount-field-wrap">
+          <input id="input-amount" class="amount-input tnum" type="number" inputmode="decimal" step="0.5" placeholder="0.00" />
+          <span class="hero-currency">${curSymbol()}</span>
+        </div>
+        <div class="inline-error" id="amount-err">${t().invalidAmount}</div>
+      </div>
+
+      <div>
+        <span class="field-label">${t().categoryLabel}</span>
+        <div class="chips-wrap">
+          ${CATEGORIES.map(c => `
+            <button type="button" class="chip ${state.formCat === c.id ? 'selected' : ''}" data-form-cat="${c.id}">
+              ${ICONS[c.icon]}
+              <span>${state.lang === 'ar' ? c.ar : c.en}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="input-note">${t().noteLabel}</label>
+        <input id="input-note" class="text-input" type="text" placeholder="${t().notePlaceholder}" />
+      </div>
+
+      <div>
+        <span class="field-label">${t().dateLabel}</span>
+        <div class="chip selected" style="pointer-events:none;">${t().today} — ${MONTHS[2][state.lang]}</div>
+      </div>
+
+      <button class="primary-btn" id="btn-save">${t().saveBtn}</button>
+    `;
+
+    body.querySelectorAll('[data-form-cat]').forEach(btn => {
+      btn.onclick = () => {
+        state.formCat = btn.dataset.formCat;
+        renderAdd(body);
+      };
+    });
+
+    document.getElementById('btn-save').onclick = () => {
+      const val = parseFloat(document.getElementById('input-amount').value);
+      const err = document.getElementById('amount-err');
+      if (!val || val <= 0) {
+        err.classList.add('visible');
+        return;
+      }
+      err.classList.remove('visible');
+      const note = document.getElementById('input-note').value.trim();
+      const cat = catObj(state.formCat);
+      state.expenses.unshift({
+        id: Date.now(),
+        month: MONTHS[state.monthIdx].key,
+        dayGroup: 'today',
+        cat: state.formCat,
+        noteAr: note || cat.ar,
+        noteEn: note || cat.en,
+        amount: val
+      });
+      state.selectedCategory = 'all';
+      state.screen = 'home';
+      syncControls();
+      render();
+      showSnack(t().savedMsg);
+    };
+  }
+
+  function renderSummary(body) {
+    const month = MONTHS[state.monthIdx];
+    const items = state.expenses.filter(e => e.month === month.key);
+    const total = items.reduce((s, e) => s + e.amount, 0);
+
+    const byCat = CATEGORIES.map(c => {
+      const sum = items.filter(e => e.cat === c.id).reduce((s, e) => s + e.amount, 0);
+      const pct = total > 0 ? Math.round((sum / total) * 100) : 0;
+      return { ...c, sum, pct };
+    }).filter(x => x.sum > 0).sort((a, b) => b.sum - a.sum);
+
+    body.innerHTML = `
+      <div class="month-stepper">
+        <button class="icon-btn" id="prev-month" ${state.monthIdx === 0 ? 'disabled style="opacity:.35"' : ''}>
+          <span class="rtl-flip">${ICONS.chevLeft}</span>
+        </button>
+        <span class="month-label">${month[state.lang]}</span>
+        <button class="icon-btn" id="next-month" ${state.monthIdx === MONTHS.length - 1 ? 'disabled style="opacity:.35"' : ''}>
+          <span class="rtl-flip">${ICONS.chevRight}</span>
+        </button>
+      </div>
+
+      <section class="hero-surface">
+        <div class="hero-kicker">
+          <span>${month[state.lang]}</span>
+          <span class="tnum">${t().txCount(items.length)}</span>
+        </div>
+        <div class="hero-amount tnum">${fmt(total)}<span class="hero-currency">${curSymbol()}</span></div>
+      </section>
+
+      <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px;">
+        <span class="field-label" style="margin:0;">${t().byCategory}</span>
+        <span style="font-size:12px;color:var(--on-surface-variant);">${t().tapCategoryHint}</span>
+      </div>
+
+      ${byCat.map((c, idx) => `
+        <div class="cat-bar-card" data-inspect-cat="${c.id}">
+          <div class="cat-bar-top">
+            <div class="cat-bar-name">
+              <div class="cat-icon ${idx === 0 ? 'warm' : ''}" style="width:36px;height:36px;">${ICONS[c.icon]}</div>
+              <span>${state.lang === 'ar' ? c.ar : c.en}</span>
+            </div>
+            <div class="cat-bar-vals tnum">
+              ${fmt(c.sum)} ${curSymbol()}
+              <span class="cat-bar-pct">${c.pct}%</span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill ${idx === 0 ? 'top' : ''}" style="width:${c.pct}%"></div>
+          </div>
+        </div>
+      `).join('')}
+    `;
+
+    document.getElementById('prev-month').onclick = () => {
+      if (state.monthIdx > 0) { state.monthIdx--; renderSummary(body); }
+    };
+    document.getElementById('next-month').onclick = () => {
+      if (state.monthIdx < MONTHS.length - 1) { state.monthIdx++; renderSummary(body); }
+    };
+    body.querySelectorAll('[data-inspect-cat]').forEach(el => {
+      el.onclick = () => {
+        state.selectedCategory = el.dataset.inspectCat;
+        state.screen = 'home';
+        syncControls();
+        render();
+      };
+    });
+  }
+
+  function renderSettings(body) {
+    body.innerHTML = `
+      <div class="settings-section-title">${t().settingsPrefs}</div>
+      <div class="list-surface">
+        <div class="setting-row">
+          <strong>${t().settingsCurrency}</strong>
+          <div class="seg-group">
+            ${['SAR','YER','USD'].map(code => `
+              <button class="seg-btn ${state.currency === code ? 'active' : ''}" data-set-cur="${code}">${code}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="setting-row">
+          <strong>${t().settingsLang}</strong>
+          <div class="seg-group">
+            <button class="seg-btn ${state.lang === 'ar' ? 'active' : ''}" data-set-lang="ar">العربية</button>
+            <button class="seg-btn ${state.lang === 'en' ? 'active' : ''}" data-set-lang="en">English</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <strong>${t().settingsTheme}</strong>
+          <div class="seg-group">
+            <button class="seg-btn ${state.theme === 'light' ? 'active' : ''}" data-set-theme="light">${t().light}</button>
+            <button class="seg-btn ${state.theme === 'dark' ? 'active' : ''}" data-set-theme="dark">${t().dark}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section-title">${t().settingsStorage}</div>
+      <div class="list-surface">
+        <div class="setting-row">
+          <span>${t().storageVal}</span>
+          <span class="pill-badge">v1.0</span>
+        </div>
+      </div>
+    `;
+
+    body.querySelectorAll('[data-set-cur]').forEach(b => b.onclick = () => {
+      state.currency = b.dataset.setCur; render();
+    });
+    body.querySelectorAll('[data-set-lang]').forEach(b => b.onclick = () => {
+      state.lang = b.dataset.setLang; applyRootAttrs(); syncControls(); render();
+    });
+    body.querySelectorAll('[data-set-theme]').forEach(b => b.onclick = () => {
+      state.theme = b.dataset.setTheme; applyRootAttrs(); syncControls(); render();
+    });
+  }
+
+  function applyRootAttrs() {
+    document.documentElement.dataset.theme = state.theme;
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  }
+
+  function syncControls() {
+    document.querySelectorAll('[data-screen]').forEach(b => b.classList.toggle('active', b.dataset.screen === state.screen));
+    document.querySelectorAll('[data-state]').forEach(b => b.classList.toggle('active', b.dataset.state === state.viewState));
+    document.getElementById('toggle-theme').textContent = state.theme === 'light' ? 'Dark' : 'Light';
+    document.getElementById('toggle-dir').textContent = state.lang === 'ar' ? 'EN / LTR' : 'AR / RTL';
+  }
+
+  function render() {
+    renderTopBar();
+    renderNav();
+    const body = document.getElementById('screen-body');
+    const fabSlot = document.getElementById('fab-slot');
+    fabSlot.innerHTML = '';
+
+    if (state.viewState === 'loading') {
+      body.innerHTML = renderLoading();
+      return;
+    }
+    if (state.viewState === 'empty') {
+      body.innerHTML = renderEmpty();
+      const cta = document.getElementById('empty-cta');
+      if (cta) cta.onclick = () => { state.viewState = 'content'; state.screen = 'add'; syncControls(); render(); };
+      return;
+    }
+    if (state.viewState === 'error') {
+      body.innerHTML = renderError();
+      const retry = document.getElementById('error-retry');
+      if (retry) retry.onclick = () => { state.viewState = 'content'; syncControls(); render(); };
+      return;
+    }
+
+    if (state.screen === 'home') renderHome(body, fabSlot);
+    else if (state.screen === 'add') renderAdd(body);
+    else if (state.screen === 'summary') renderSummary(body);
+    else renderSettings(body);
+  }
+
+  document.querySelectorAll('[data-screen]').forEach(btn => {
+    btn.onclick = () => { state.screen = btn.dataset.screen; syncControls(); render(); };
+  });
+  document.querySelectorAll('[data-state]').forEach(btn => {
+    btn.onclick = () => { state.viewState = btn.dataset.state; syncControls(); render(); };
+  });
+  document.getElementById('toggle-theme').onclick = () => {
+    state.theme = state.theme === 'light' ? 'dark' : 'light'; applyRootAttrs(); syncControls(); render();
+  };
+  document.getElementById('toggle-dir').onclick = () => {
+    state.lang = state.lang === 'ar' ? 'en' : 'ar'; applyRootAttrs(); syncControls(); render();
+  };
+
+  applyRootAttrs();
+  syncControls();
+  render();
+})();
+</script>
+</body>
+</html>
