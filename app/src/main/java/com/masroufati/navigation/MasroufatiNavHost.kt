@@ -66,7 +66,7 @@ fun MasroufatiAppShell(
                 entry<MasroufatiRoute.Home> {
                     HomeRoute(
                         pendingFilter = pendingHomeFilter,
-                        onPendingFilterConsumed = { pendingHomeFilter = null },
+                        onConsumePendingFilter = { pendingHomeFilter = null },
                         onAddExpenseClick = {
                             backStack.add(MasroufatiRoute.AddEditExpense(expenseId = null))
                         },

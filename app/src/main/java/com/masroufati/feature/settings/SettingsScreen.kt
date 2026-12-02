@@ -130,7 +130,8 @@ fun SettingsScreen(
                         item(key = "settings_error", contentType = "banner") {
                             val errorText = when (uiState.error) {
                                 SettingsErrorType.CATEGORY_IN_USE -> stringResource(R.string.error_category_in_use)
-                                SettingsErrorType.CATEGORY_NAME_EMPTY -> stringResource(R.string.error_category_name_empty)
+                                SettingsErrorType.CATEGORY_NAME_EMPTY ->
+                                    stringResource(R.string.error_category_name_empty)
                                 SettingsErrorType.SAVE_FAILED -> stringResource(R.string.error_settings_save)
                             }
                             Surface(
@@ -209,12 +210,16 @@ fun SettingsScreen(
                                             CategoryChip(
                                                 label = stringResource(R.string.settings_lang_ar),
                                                 selected = uiState.preferences.appLanguage == AppLanguage.ARABIC,
-                                                onClick = { onAction(SettingsAction.SelectLanguage(AppLanguage.ARABIC)) },
+                                                onClick = {
+                                                    onAction(SettingsAction.SelectLanguage(AppLanguage.ARABIC))
+                                                },
                                             )
                                             CategoryChip(
                                                 label = stringResource(R.string.settings_lang_en),
                                                 selected = uiState.preferences.appLanguage == AppLanguage.ENGLISH,
-                                                onClick = { onAction(SettingsAction.SelectLanguage(AppLanguage.ENGLISH)) },
+                                                onClick = {
+                                                    onAction(SettingsAction.SelectLanguage(AppLanguage.ENGLISH))
+                                                },
                                             )
                                         }
                                     }
@@ -335,7 +340,9 @@ fun SettingsScreen(
                                                 ) {
                                                     Icon(
                                                         imageVector = Icons.Outlined.DeleteOutline,
-                                                        contentDescription = stringResource(R.string.cd_delete_category),
+                                                        contentDescription = stringResource(
+                                                            R.string.cd_delete_category,
+                                                        ),
                                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     )
                                                 }

@@ -62,6 +62,7 @@ import java.time.YearMonth
 
 private val MaxSummaryWidth = 720.dp
 private const val BAR_ANIMATION_MS = 220
+private const val PREVIEW_YEAR = 2026
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -429,15 +430,15 @@ private fun MonthlySummaryScreenPreview() {
     MasroufatiTheme {
         MonthlySummaryScreen(
             uiState = MonthlySummaryUiState.Content(
-                yearMonth = YearMonth.of(2026, 12),
+                yearMonth = YearMonth.of(PREVIEW_YEAR, 12),
                 canStepNext = false,
                 totalMinorUnits = 20000L,
                 transactionCount = 4,
                 currencyCode = "SAR",
                 isArabic = true,
                 breakdown = listOf(
-                    CategorySummary(bills, 12000L, 1, 60),
-                    CategorySummary(food, 8000L, 3, 40),
+                    CategorySummary(category = bills, totalMinorUnits = 12000L, transactionCount = 1, percentage = 60),
+                    CategorySummary(category = food, totalMinorUnits = 8000L, transactionCount = 3, percentage = 40),
                 ),
             ),
             onAction = {},

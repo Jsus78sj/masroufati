@@ -70,6 +70,7 @@ import java.time.YearMonth
 
 private val MaxContentWidth = 720.dp
 private val FabBottomClearance = 88.dp
+private const val PREVIEW_YEAR = 2026
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -568,7 +569,7 @@ private fun HomeScreenPreview() {
     MasroufatiTheme {
         HomeScreen(
             uiState = HomeUiState.Content(
-                yearMonth = YearMonth.of(2026, 12),
+                yearMonth = YearMonth.of(PREVIEW_YEAR, 12),
                 monthlyTotalMinorUnits = 16550L,
                 monthlyTransactionCount = 2,
                 currencyCode = "SAR",
@@ -581,8 +582,22 @@ private fun HomeScreenPreview() {
                         epochDay = today,
                         totalMinorUnits = 16550L,
                         expenses = listOf(
-                            Expense(1L, 4550L, food, "غداء", today, 1L),
-                            Expense(2L, 12000L, bills, "إنترنت", today, 2L),
+                            Expense(
+                                id = 1L,
+                                amountMinorUnits = 4550L,
+                                category = food,
+                                note = "غداء",
+                                dateEpochDay = today,
+                                createdAtMillis = 1L,
+                            ),
+                            Expense(
+                                id = 2L,
+                                amountMinorUnits = 12000L,
+                                category = bills,
+                                note = "إنترنت",
+                                dateEpochDay = today,
+                                createdAtMillis = 2L,
+                            ),
                         ),
                     ),
                 ),

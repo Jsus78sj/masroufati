@@ -7,22 +7,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.masroufati.R
-import java.time.YearMonth
-
-data class PendingHomeFilter(
-    val yearMonth: YearMonth,
-    val categoryId: Long?,
-)
 
 @Composable
 fun HomeRoute(
     pendingFilter: PendingHomeFilter?,
-    onPendingFilterConsumed: () -> Unit,
+    onConsumePendingFilter: () -> Unit,
     onAddExpenseClick: () -> Unit,
     onExpenseClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -31,6 +26,7 @@ fun HomeRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val currentOnConsumePendingFilter by rememberUpdatedState(onConsumePendingFilter)
 
     LaunchedEffect(pendingFilter) {
         if (pendingFilter != null) {
@@ -40,7 +36,7 @@ fun HomeRoute(
                     categoryId = pendingFilter.categoryId,
                 ),
             )
-            onPendingFilterConsumed()
+            currentOnConsumePendingFilter()
         }
     }
 

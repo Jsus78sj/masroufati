@@ -70,7 +70,7 @@ import java.time.ZoneOffset
 
 private val MaxFormWidth = 640.dp
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditExpenseScreen(
     uiState: AddEditExpenseUiState,
@@ -82,60 +82,18 @@ fun AddEditExpenseScreen(
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
 
     if (uiState.showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { onAction(AddEditExpenseAction.DismissDeleteDialog) },
-            title = { Text(text = stringResource(R.string.dialog_delete_expense_title)) },
-            text = { Text(text = stringResource(R.string.dialog_delete_expense_body)) },
-            confirmButton = {
-                TextButton(onClick = { onAction(AddEditExpenseAction.ConfirmDelete) }) {
-                    Text(
-                        text = stringResource(R.string.action_delete),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { onAction(AddEditExpenseAction.DismissDeleteDialog) }) {
-                    Text(text = stringResource(R.string.action_cancel))
-                }
-            },
+        DeleteExpenseDialog(
+            onConfirm = { onAction(AddEditExpenseAction.ConfirmDelete) },
+            onDismiss = { onAction(AddEditExpenseAction.DismissDeleteDialog) },
         )
     }
 
     if (showDatePicker) {
-        val initialMillis = remember(uiState.dateEpochDay) {
-            LocalDate.ofEpochDay(uiState.dateEpochDay)
-                .atStartOfDay(ZoneOffset.UTC)
-                .toInstant()
-                .toEpochMilli()
-        }
-        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        datePickerState.selectedDateMillis?.let { millis ->
-                            val selectedEpochDay = Instant.ofEpochMilli(millis)
-                                .atZone(ZoneOffset.UTC)
-                                .toLocalDate()
-                                .toEpochDay()
-                            onAction(AddEditExpenseAction.UpdateDate(selectedEpochDay))
-                        }
-                        showDatePicker = false
-                    },
-                ) {
-                    Text(text = stringResource(R.string.action_save))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) {
-                    Text(text = stringResource(R.string.action_cancel))
-                }
-            },
-        ) {
-            DatePicker(state = datePickerState)
-        }
+        ExpenseDatePickerDialog(
+            initialEpochDay = uiState.dateEpochDay,
+            onConfirm = { epochDay -> onAction(AddEditExpenseAction.UpdateDate(epochDay)) },
+            onDismiss = { showDatePicker = false },
+        )
     }
 
     Scaffold(
@@ -183,36 +141,11 @@ fun AddEditExpenseScreen(
         },
         bottomBar = {
             if (!uiState.isLoading && !uiState.loadError) {
-                Surface(
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = spacing.xs,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .navigationBarsPadding()
-                            .imePadding()
-                            .padding(horizontal = spacing.lg, vertical = spacing.md),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Button(
-                            onClick = { onAction(AddEditExpenseAction.Save) },
-                            enabled = !uiState.isSaving,
-                            shape = CircleShape,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .widthIn(max = MaxFormWidth)
-                                .defaultMinSize(minHeight = spacing.touchTarget),
-                        ) {
-                            Text(
-                                text = stringResource(
-                                    if (uiState.isEditMode) R.string.action_update_expense else R.string.action_save_expense,
-                                ),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
-                    }
-                }
+                SaveBottomBar(
+                    isEditMode = uiState.isEditMode,
+                    isSaving = uiState.isSaving,
+                    onSaveClick = { onAction(AddEditExpenseAction.Save) },
+                )
             }
         },
     ) { innerPadding ->
@@ -239,147 +172,270 @@ fun AddEditExpenseScreen(
                 }
 
                 else -> {
-                    val currencyLabel = remember(uiState.currencyCode, uiState.isArabic) {
-                        CurrencyFormatter.currencyDisplayLabel(uiState.currencyCode, uiState.isArabic)
+                    ExpenseForm(
+                        uiState = uiState,
+                        onAction = onAction,
+                        onDateClick = { showDatePicker = true },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeleteExpenseDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(R.string.dialog_delete_expense_title)) },
+        text = { Text(text = stringResource(R.string.dialog_delete_expense_body)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    text = stringResource(R.string.action_delete),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.action_cancel))
+            }
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExpenseDatePickerDialog(
+    initialEpochDay: Long,
+    onConfirm: (Long) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val initialMillis = remember(initialEpochDay) {
+        LocalDate.ofEpochDay(initialEpochDay)
+            .atStartOfDay(ZoneOffset.UTC)
+            .toInstant()
+            .toEpochMilli()
+    }
+    val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        val selectedEpochDay = Instant.ofEpochMilli(millis)
+                            .atZone(ZoneOffset.UTC)
+                            .toLocalDate()
+                            .toEpochDay()
+                        onConfirm(selectedEpochDay)
                     }
-                    val dateLabel = remember(uiState.dateEpochDay, uiState.isArabic) {
-                        MonthDateHelper.formatShortDay(uiState.dateEpochDay, uiState.isArabic)
+                    onDismiss()
+                },
+            ) {
+                Text(text = stringResource(R.string.action_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.action_cancel))
+            }
+        },
+    ) {
+        DatePicker(state = datePickerState)
+    }
+}
+
+@Composable
+private fun SaveBottomBar(
+    isEditMode: Boolean,
+    isSaving: Boolean,
+    onSaveClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = MasroufatiThemeTokens.spacing
+    val labelRes = if (isEditMode) R.string.action_update_expense else R.string.action_save_expense
+    Surface(
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = spacing.xs,
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(horizontal = spacing.lg, vertical = spacing.md),
+            contentAlignment = Alignment.Center,
+        ) {
+            Button(
+                onClick = onSaveClick,
+                enabled = !isSaving,
+                shape = CircleShape,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = MaxFormWidth)
+                    .defaultMinSize(minHeight = spacing.touchTarget),
+            ) {
+                Text(
+                    text = stringResource(labelRes),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExpenseForm(
+    uiState: AddEditExpenseUiState,
+    onAction: (AddEditExpenseAction) -> Unit,
+    onDateClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = MasroufatiThemeTokens.spacing
+    val currencyLabel = remember(uiState.currencyCode, uiState.isArabic) {
+        CurrencyFormatter.currencyDisplayLabel(uiState.currencyCode, uiState.isArabic)
+    }
+    val dateLabel = remember(uiState.dateEpochDay, uiState.isArabic) {
+        MonthDateHelper.formatShortDay(uiState.dateEpochDay, uiState.isArabic)
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .widthIn(max = MaxFormWidth)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = spacing.lg, vertical = spacing.md),
+        verticalArrangement = Arrangement.spacedBy(spacing.lg),
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+        ) {
+            Column(
+                modifier = Modifier.padding(spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(spacing.sm),
+            ) {
+                Text(
+                    text = stringResource(R.string.field_amount_label),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = uiState.amountInput,
+                    onValueChange = { onAction(AddEditExpenseAction.UpdateAmount(it)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    isError = uiState.fieldError == AddExpenseFieldError.INVALID_AMOUNT,
+                    textStyle = MaterialTheme.typography.displaySmall.tabular(),
+                    placeholder = {
+                        Text(
+                            text = stringResource(R.string.field_amount_placeholder),
+                            style = MaterialTheme.typography.displaySmall.tabular(),
+                        )
+                    },
+                    suffix = {
+                        Text(
+                            text = currencyLabel,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                        imeAction = ImeAction.Next,
+                    ),
+                    shape = MaterialTheme.shapes.small,
+                )
+                uiState.fieldError?.let { error ->
+                    val errorRes = when (error) {
+                        AddExpenseFieldError.INVALID_AMOUNT -> R.string.error_invalid_amount
+                        AddExpenseFieldError.MISSING_CATEGORY -> R.string.error_select_category
+                        AddExpenseFieldError.SAVE_FAILED -> R.string.error_save_expense
                     }
+                    Text(
+                        text = stringResource(errorRes),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        }
 
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .widthIn(max = MaxFormWidth)
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = spacing.lg, vertical = spacing.md),
-                        verticalArrangement = Arrangement.spacedBy(spacing.lg),
-                    ) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = MaterialTheme.shapes.medium,
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(spacing.lg),
-                                verticalArrangement = Arrangement.spacedBy(spacing.sm),
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.field_amount_label),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                OutlinedTextField(
-                                    value = uiState.amountInput,
-                                    onValueChange = { onAction(AddEditExpenseAction.UpdateAmount(it)) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    singleLine = true,
-                                    isError = uiState.fieldError == AddExpenseFieldError.INVALID_AMOUNT,
-                                    textStyle = MaterialTheme.typography.displaySmall.tabular(),
-                                    placeholder = {
-                                        Text(
-                                            text = stringResource(R.string.field_amount_placeholder),
-                                            style = MaterialTheme.typography.displaySmall.tabular(),
-                                        )
-                                    },
-                                    suffix = {
-                                        Text(
-                                            text = currencyLabel,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
-                                    },
-                                    keyboardOptions = KeyboardOptions(
-                                        keyboardType = KeyboardType.Decimal,
-                                        imeAction = ImeAction.Next,
-                                    ),
-                                    shape = MaterialTheme.shapes.small,
-                                )
-                                uiState.fieldError?.let { error ->
-                                    val errorRes = when (error) {
-                                        AddExpenseFieldError.INVALID_AMOUNT -> R.string.error_invalid_amount
-                                        AddExpenseFieldError.MISSING_CATEGORY -> R.string.error_select_category
-                                        AddExpenseFieldError.SAVE_FAILED -> R.string.error_save_expense
-                                    }
-                                    Text(
-                                        text = stringResource(errorRes),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.error,
-                                    )
-                                }
-                            }
-                        }
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            Text(
+                text = stringResource(R.string.field_category_label),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(spacing.sm),
+            ) {
+                uiState.categories.forEach { category ->
+                    CategoryChip(
+                        label = category.localizedName(uiState.isArabic),
+                        selected = uiState.selectedCategoryId == category.id,
+                        onClick = { onAction(AddEditExpenseAction.SelectCategory(category.id)) },
+                        leadingIcon = CategoryIconMapper.iconFor(category.iconKey),
+                    )
+                }
+            }
+        }
 
-                        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                            Text(
-                                text = stringResource(R.string.field_category_label),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                                verticalArrangement = Arrangement.spacedBy(spacing.sm),
-                            ) {
-                                uiState.categories.forEach { category ->
-                                    CategoryChip(
-                                        label = category.localizedName(uiState.isArabic),
-                                        selected = uiState.selectedCategoryId == category.id,
-                                        onClick = { onAction(AddEditExpenseAction.SelectCategory(category.id)) },
-                                        leadingIcon = CategoryIconMapper.iconFor(category.iconKey),
-                                    )
-                                }
-                            }
-                        }
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            Text(
+                text = stringResource(R.string.field_note_label),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedTextField(
+                value = uiState.noteInput,
+                onValueChange = { onAction(AddEditExpenseAction.UpdateNote(it)) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                shape = MaterialTheme.shapes.small,
+                placeholder = {
+                    Text(text = stringResource(R.string.field_note_placeholder))
+                },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            )
+        }
 
-                        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                            Text(
-                                text = stringResource(R.string.field_note_label),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            OutlinedTextField(
-                                value = uiState.noteInput,
-                                onValueChange = { onAction(AddEditExpenseAction.UpdateNote(it)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                shape = MaterialTheme.shapes.small,
-                                placeholder = {
-                                    Text(text = stringResource(R.string.field_note_placeholder))
-                                },
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            )
-                        }
-
-                        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                            Text(
-                                text = stringResource(R.string.field_date_label),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            OutlinedButton(
-                                onClick = { showDatePicker = true },
-                                shape = CircleShape,
-                                modifier = Modifier.defaultMinSize(minHeight = spacing.touchTarget),
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.CalendarToday,
-                                        contentDescription = null,
-                                    )
-                                    Text(
-                                        text = if (uiState.dateEpochDay == MonthDateHelper.todayEpochDay()) {
-                                            "${stringResource(R.string.home_day_today)} — $dateLabel"
-                                        } else {
-                                            dateLabel
-                                        },
-                                        style = MaterialTheme.typography.labelLarge,
-                                    )
-                                }
-                            }
-                        }
-                    }
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            Text(
+                text = stringResource(R.string.field_date_label),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(
+                onClick = onDateClick,
+                shape = CircleShape,
+                modifier = Modifier.defaultMinSize(minHeight = spacing.touchTarget),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.CalendarToday,
+                        contentDescription = null,
+                    )
+                    Text(
+                        text = if (uiState.dateEpochDay == MonthDateHelper.todayEpochDay()) {
+                            "${stringResource(R.string.home_day_today)} — $dateLabel"
+                        } else {
+                            dateLabel
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                    )
                 }
             }
         }
